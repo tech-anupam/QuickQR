@@ -1,0 +1,5 @@
+-keep class dev.quickqr.anupam.** { *; }
+-keepattributes *Annotation*
+-keepclassmembers class * implements android.os.Parcelable { static ** CREATOR; }
+-keep class com.google.zxing.** { *; }
+-keep class com.google.mlkit.** { *; }
