@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.quickqr.anupam.core.database.dao.FolderDao
 import dev.quickqr.anupam.core.database.dao.QrProjectDao
@@ -17,7 +18,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [QrProjectEntity::class, FolderEntity::class, ScanHistoryEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class QuickQrDatabase : RoomDatabase() {
@@ -27,6 +28,12 @@ abstract class QuickQrDatabase : RoomDatabase() {
 
     companion object {
         private const val DATABASE_NAME = "quickqr.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE qr_projects SET schemaVersion = 2 WHERE schemaVersion < 2")
+            }
+        }
 
         @Volatile
         private var INSTANCE: QuickQrDatabase? = null
@@ -42,21 +49,23 @@ abstract class QuickQrDatabase : RoomDatabase() {
                 context.applicationContext,
                 QuickQrDatabase::class.java,
                 DATABASE_NAME
-            ).addCallback(object : Callback() {
-                override fun onCreate(db: SupportSQLiteDatabase) {
-                    super.onCreate(db)
-                    CoroutineScope(Dispatchers.IO).launch {
-                        val database = getInstance(context)
-                        listOf(
-                            FolderEntity(name = "Personal"),
-                            FolderEntity(name = "Business"),
-                            FolderEntity(name = "Payments"),
-                            FolderEntity(name = "Social"),
-                            FolderEntity(name = "Events")
-                        ).forEach { database.folderDao().insert(it) }
+            )
+                .addMigrations(MIGRATION_1_2)
+                .addCallback(object : Callback() {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        super.onCreate(db)
+                        CoroutineScope(Dispatchers.IO).launch {
+                            val database = getInstance(context)
+                            listOf(
+                                FolderEntity(name = "Personal"),
+                                FolderEntity(name = "Business"),
+                                FolderEntity(name = "Payments"),
+                                FolderEntity(name = "Social"),
+                                FolderEntity(name = "Events")
+                            ).forEach { database.folderDao().insert(it) }
+                        }
                     }
-                }
-            }).build()
+                }).build()
         }
     }
 }

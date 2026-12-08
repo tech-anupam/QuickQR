@@ -17,5 +17,5 @@ data class QrProject(
     val qrSettings: QrSettings = QrSettings(),
     val canvasSettings: CanvasSettings = CanvasSettings(),
     val elements: List<CanvasElement> = listOf(CanvasElement.QrElement()),
-    val schemaVersion: Int = 1
+    val schemaVersion: Int = 2
 )

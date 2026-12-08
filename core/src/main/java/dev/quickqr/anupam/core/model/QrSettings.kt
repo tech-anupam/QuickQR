@@ -28,5 +28,22 @@ data class QrSettings(
     val logoSizeRatio: Float = 0.22f,
     val logoPadding: Float = 4f,
     val logoBackgroundColor: Long? = 0xFFFFFFFF,
-    val rotation: Float = 0f
+    val rotation: Float = 0f,
+    val liquidCornerRadius: Float = 0.45f,
+    val allowUnsafeQuietZone: Boolean = false,
+    val topLeftEye: EyeConfig? = null,
+    val topRightEye: EyeConfig? = null,
+    val bottomLeftEye: EyeConfig? = null,
+    val eyeFrameBrush: QrBrush? = null,
+    val eyeBallBrush: QrBrush? = null,
+    val moduleBrush: QrBrush? = null,
+    val logoClearZoneShape: LogoClearZoneShape = LogoClearZoneShape.ROUNDED_SQUARE,
+    val logoPlateBorderColor: Long? = null,
+    val logoPlateBorderWidth: Float = 0f,
+    val autoEscalateErrorCorrection: Boolean = true,
+    val moduleSizeMode: ModuleSizeMode = ModuleSizeMode.UNIFORM,
+    val moduleSizeVariationStrength: Float = 0.35f,
+    val moduleSizeSeed: Int = 1337,
+    val customModuleShapeId: String? = null,
+    val animationConfig: QrAnimationConfig = QrAnimationConfig()
 )

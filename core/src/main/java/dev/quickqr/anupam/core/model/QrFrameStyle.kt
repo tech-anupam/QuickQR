@@ -2,11 +2,12 @@ package dev.quickqr.anupam.core.model
 
 enum class QrFrameStyle(val displayName: String) {
     NONE("None"),
-    BOTTOM_PILL("Scan Me Pill"),
+    ACTION_CARD("CTA Card"),
+    BOTTOM_PILL("Scan Pill"),
     TOP_BADGE("Header Badge"),
-    POLAROID("Polaroid Frame"),
-    ELEGANT_BORDER("Luxury Border"),
+    POLAROID("Polaroid"),
+    ELEGANT_BORDER("Border"),
     MODERN_CARD("Modern Card"),
-    BALLOON_POP("Chat Bubble"),
-    PHONE_MOCKUP("Phone Frame")
+    BALLOON_POP("Bubble"),
+    PHONE_MOCKUP("Phone")
 }

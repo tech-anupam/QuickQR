@@ -5,5 +5,7 @@ enum class ExportFormat(val extension: String, val mimeType: String) {
     JPG("jpg", "image/jpeg"),
     WEBP("webp", "image/webp"),
     SVG("svg", "image/svg+xml"),
-    PDF("pdf", "application/pdf")
+    PDF("pdf", "application/pdf"),
+    GIF("gif", "image/gif"),
+    ANIMATED_WEBP("webp", "image/webp")
 }

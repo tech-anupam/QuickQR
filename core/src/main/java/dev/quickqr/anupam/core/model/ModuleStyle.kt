@@ -9,5 +9,10 @@ enum class ModuleStyle {
     CLASSICAL,
     STAR,
     HORIZONTAL_BARS,
-    VERTICAL_BARS
+    VERTICAL_BARS,
+    LIQUID,
+    HEXAGON,
+    CROSS,
+    SQUIRCLE,
+    CUSTOM
 }
