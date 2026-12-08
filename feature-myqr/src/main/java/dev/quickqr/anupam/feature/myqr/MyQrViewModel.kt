@@ -16,6 +16,7 @@ enum class SortOrder { UPDATED, CREATED, NAME }
 enum class ViewMode { GRID, LIST }
 
 data class MyQrUiState(
+    val allProjects: List<QrProject> = emptyList(),
     val projects: List<QrProject> = emptyList(),
     val folders: List<Folder> = emptyList(),
     val searchQuery: String = "",
@@ -36,26 +37,47 @@ class MyQrViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             combine(repo.allActive, repo.folders, repo.count) { projects, folders, count ->
-                _uiState.value.copy(projects = projects, folders = folders, totalCount = count)
-            }.collect { _uiState.value = it }
+                Triple(projects, folders, count)
+            }.collect { (projects, folders, count) ->
+                val selectedFolder = _uiState.value.selectedFolderId
+                val filtered = if (selectedFolder == null) {
+                    projects
+                } else {
+                    projects.filter { it.folderId == selectedFolder }
+                }
+                _uiState.value = _uiState.value.copy(
+                    allProjects = projects,
+                    projects = filtered,
+                    folders = folders,
+                    totalCount = count
+                )
+            }
         }
     }
 
     fun updateSearch(query: String) {
         _uiState.value = _uiState.value.copy(searchQuery = query)
-        if (query.isBlank()) { _uiState.value = _uiState.value.copy(searchResults = emptyList()); return }
+        if (query.isBlank()) {
+            _uiState.value = _uiState.value.copy(searchResults = emptyList())
+            return
+        }
         viewModelScope.launch {
             repo.search(query).collect { _uiState.value = _uiState.value.copy(searchResults = it) }
         }
     }
 
     fun selectFolder(folderId: Long?) {
-        _uiState.value = _uiState.value.copy(selectedFolderId = folderId)
-        if (folderId == null) return
+        val filtered = if (folderId == null) {
+            _uiState.value.allProjects
+        } else {
+            _uiState.value.allProjects.filter { it.folderId == folderId }
+        }
+        _uiState.value = _uiState.value.copy(selectedFolderId = folderId, projects = filtered)
+    }
+
+    fun moveToFolder(project: QrProject, folderId: Long?) {
         viewModelScope.launch {
-            repo.getByFolder(folderId).collect { projects ->
-                _uiState.value = _uiState.value.copy(projects = projects)
-            }
+            repo.update(project.copy(folderId = folderId))
         }
     }
 
@@ -81,6 +103,19 @@ class MyQrViewModel(application: Application) : AndroidViewModel(application) {
 
     fun createFolder(name: String) {
         viewModelScope.launch { repo.createFolder(name) }
+    }
+
+    fun deleteFolder(folder: Folder) {
+        viewModelScope.launch {
+            if (_uiState.value.selectedFolderId == folder.id) {
+                selectFolder(null)
+            }
+            repo.deleteFolder(folder)
+        }
+    }
+
+    fun folderCount(folderId: Long): Int {
+        return _uiState.value.allProjects.count { it.folderId == folderId }
     }
 
     fun displayedProjects(): List<QrProject> {

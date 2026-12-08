@@ -1,14 +1,14 @@
 package dev.quickqr.anupam.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.QrCode
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.QrCode2
+import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.ui.graphics.vector.ImageVector
 
 enum class BottomNavItem(
@@ -17,8 +17,8 @@ enum class BottomNavItem(
     val icon: ImageVector,
     val selectedIcon: ImageVector
 ) {
-    HOME(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Filled.Home),
-    MY_QR(Routes.MY_QR, "My QR", Icons.Outlined.QrCode, Icons.Filled.QrCode),
-    TRASH(Routes.TRASH, "Trash", Icons.Outlined.Delete, Icons.Filled.Delete),
-    SETTINGS(Routes.SETTINGS, "Settings", Icons.Outlined.Settings, Icons.Filled.Settings)
+    HOME(Routes.HOME, "Home", Icons.Outlined.Home, Icons.Rounded.Home),
+    MY_QR(Routes.MY_QR, "My QR", Icons.Outlined.QrCode2, Icons.Rounded.QrCode2),
+    SCAN(Routes.SCANNER, "Scan", Icons.Outlined.QrCodeScanner, Icons.Rounded.QrCodeScanner),
+    TRASH(Routes.TRASH, "Trash", Icons.Rounded.DeleteOutline, Icons.Rounded.Delete)
 }

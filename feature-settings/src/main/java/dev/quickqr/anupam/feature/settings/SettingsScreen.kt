@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,6 +54,7 @@ import dev.quickqr.anupam.core.ui.components.QuickQrTopBar
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
     viewModel: SettingsViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -61,8 +63,9 @@ fun SettingsScreen(
     var showFormatDialog by remember { mutableStateOf(false) }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            QuickQrTopBar(title = "Settings")
+            QuickQrTopBar(title = "Preferences", onBack = onNavigateBack)
         }
     ) { paddingValues ->
         Column(
@@ -247,7 +250,7 @@ fun SettingsScreen(
             title = { Text("Default Export Format") },
             text = {
                 Column {
-                    listOf("PNG", "JPG", "WEBP", "SVG", "PDF").forEach { format ->
+                    listOf("PNG", "JPG", "WEBP", "SVG", "PDF", "GIF", "ANIMATED_WEBP").forEach { format ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier

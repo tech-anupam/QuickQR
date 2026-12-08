@@ -3,6 +3,7 @@ package dev.quickqr.anupam
 import android.app.Application
 import dev.quickqr.anupam.core.database.QuickQrDatabase
 import dev.quickqr.anupam.core.database.repository.QrProjectRepository
+import dev.quickqr.anupam.core.qr.QrImageLoader
 
 class QuickQrApplication : Application() {
 
@@ -17,5 +18,6 @@ class QuickQrApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        QrImageLoader.init(this)
     }
 }
