@@ -1,134 +1,91 @@
 # QuickQR
 
-Most QR apps generate plain, boring black-and-white squares. QuickQR changes that completely.
-
-QuickQR is a Canva-style design studio built specifically for QR codes. It gives you full creative freedom to customize the look, shape, color, and surrounding design of your QR codes while keeping them 100% functional and scannable.
-
-Whether you need a branded QR code for your business, a custom UPI payment card for your shop, a Wi-Fi card for your living room, or a stylish vCard for your resume, QuickQR lets you build it in seconds.
+**QuickQR** is an offline-first Android QR code creation, design, and scanning studio built with Kotlin and Jetpack Compose (Material 3). It turns plain black-and-white QR codes into branded, scannable designs while verifying scan reliability in real time.
 
 ---
 
-## Why QuickQR?
+## Highlights (For Users & Product Demos)
 
-Traditional QR generators give you a static image and zero design control. QuickQR treats every QR code as an editable canvas project:
-
-- Create QR codes for 19 different data types.
-- Customize every visual detail: module shapes, eye corners, gradient colors, and quiet zones.
-- Add text badges, labels, and shapes directly around your QR on an interactive drag-and-drop canvas.
-- Live Scannability Guard: The app automatically checks your design in real time for color contrast and logo sizing so your QR code always scans reliably.
-- Save your creations into folders, duplicate them as templates, or come back and edit them anytime.
-- Export in high-resolution PNG, JPG, lossless WEBP, vector SVG, or printable PDF.
-- Built-in live scanner with instant actions (open links, copy text, connect to Wi-Fi, or load scanned data straight into the design studio).
-- Completely offline and private. No accounts, no data tracking, no internet required.
-
----
-
-## What You Can Create
-
-QuickQR has dedicated creation forms for almost anything you can encode into a QR code:
-
-- Links & Websites: Clean web URLs, social profiles, and app links
-- Payments: UPI payment QR codes with pre-filled payee names, amounts, and notes
-- Wi-Fi Networks: Share your home or office Wi-Fi with one scan (WPA, WEP, Open)
-- Direct Chat & Socials: Direct WhatsApp chat links, Instagram profiles, YouTube channels, Telegram
-- Personal Contacts: Rich vCard 3.0 digital business cards (Name, Phone, Email, Org, Website)
-- Communication: Direct phone dials, SMS messages, and pre-composed emails
-- Events: Calendar event invitations with start/end times and location details
-- Location: GPS coordinates and map pins
-- Crypto: Bitcoin payment addresses with requested amounts
-- Plain Text & Numbers: Raw text notes, serial numbers, and custom data
+- **19 Ready-to-Use QR Types**: URL, Text, Phone, SMS, Email, Wi-Fi, Contact, Location (interactive OpenStreetMap picker), UPI Payment, WhatsApp, Instagram, YouTube, Telegram, Calendar Event, App Link, Bitcoin, vCard 3.0, Plain Number, and Custom Data.
+- **Interactive OpenStreetMap Location Picker**: Search places or drop and drag a map pin with GPS snap and zoom controls (`osmdroid`) right inside the creation flow.
+- **Creative Studio**:
+  - **One-Tap Templates**: `Sky Liquid`, `Insta Mint`, `Crimson Wave`, `Royal Gold`, `View PDF`, `Connect Wi-Fi`, `Pay / UPI`, `Find Us`, `Business Card`, and `Classic`.
+  - **Custom Shapes & Liquid Blobs**: Smooth connected `Liquid` paths, rounded/dot/soft-dot/diamond/star/hexagon/cross/squircle/bar modules, distance/noise module scaling, and extensible `CustomModuleShape` patterns.
+  - **Independent Finder Eyes**: Configure outer eye frame and inner pupil shapes and brushes globally or per corner (`Top-L`, `Top-R`, `Bot-L`).
+  - **Colors, Gradients & Image Fill**: Solid palettes, linear/radial/sweep gradients, position-based color maps, and image clipping masks.
+  - **SVG Brand Logos & Custom Plates**: Upload any gallery logo or choose from 43 built-in vector SVG app/utility icons (YouTube, Instagram, WhatsApp, Telegram, X, Facebook, Spotify, Discord, PayPal, Bitcoin, UPI, Wi-Fi, and more) with shaped clear zones and automatic Error Correction `H` escalation.
+  - **Frames & Canvas Overlays**: 9 framing styles (`ACTION_CARD`, `BOTTOM_PILL`, `TOP_BADGE`, `POLAROID`, `ELEGANT_BORDER`, `MODERN_CARD`, `BALLOON_POP`, `PHONE_MOCKUP`, `NONE`) with auto-fitted labels and custom text/shape layers.
+- **Live Scannability Guard & Auto Fix**: Runs contrast, quiet-zone margin, logo coverage, and real ZXing bitmap decode checks on every change, with a one-tap **Auto Fix** button in plain language (`Ready to scan` / `Scannable · May need tweaking` / `Hard to scan`).
+- **Built-in Scanner & Organization**: Live CameraX + Google ML Kit scanner with gallery decode and Scan-to-Create handoff, floating pilled bottom bar, 3D layered folder cards, and Trash recovery.
+- **Multi-Format Exports (`512px` to `4096px`)**: Identical output pipeline across live preview, `PNG` (optional transparent background), `JPG`, `WEBP`, vector `SVG`, printable vector `PDF`, plus animated `GIF` and `ANIMATED_WEBP` (reveal/gradient motion ending on a held scannable frame).
+- **Coming Soon Preview**: Future attachment and smart-access placeholders (`PDF File`, `Videos`, `Images`, `Documents`, `Limited-Time QR`, `Dynamic QR`) are previewed as disabled cards in the creator.
 
 ---
 
-## Creative Studio Features
+## Architecture (For Developers)
 
-### QR Shape & Color Styling
-- Module Shapes: Rounded squares, Circular dots, Soft dots, Diamond points, Classical squares
-- Finder Eyes: Rounded corners, Clean square frames, Circular targets, Leaf shapes
-- Colors & Gradients: Custom foreground and background solid colors or multi-stop linear gradients
-- Sizing & Spacing: Fine-tune margin padding (quiet zone) and error correction levels
+QuickQR uses a **14-module** Kotlin + Jetpack Compose architecture with manual singleton/repository DI, Room persistence (`schemaVersion = 2` with `MIGRATION_1_2` and polymorphic kotlinx-serialization JSON canvas storage), and a custom ZXing + Compose Canvas vector pipeline:
 
-### Drag-and-Drop Canvas
-- Tap and drag elements anywhere on the canvas
-- Add customizable text with adjustable fonts, sizes, weights, and colors
-- Add background shapes and badges (Rectangles, Rounded boxes, Circles)
-- Multi-layer management: Reorder layer depths, duplicate elements, or delete layers
-- Live autosave keeps your work safe automatically
-
-### Real-Time Scannability Guard
-When you customize colors and add logos, QR codes can sometimes become unreadable to camera sensors. QuickQR continuously calculates:
-- Contrast ratio between foreground and background
-- Quiet zone padding width
-- Data density vs. error correction capacity
-- Instant visual warnings if your design risks being unscannable
-
----
-
-## Export Formats
-
-Export your designs exactly how you need them:
-
-- PNG: Crisp raster image with transparent background toggle
-- JPG: Standard compressed photo format
-- WEBP: Modern lightweight format
-- SVG: Infinite-resolution vector graphic for print shops, merchandise, and vector editing tools
-- PDF: Ready-to-print vector PDF documents
-- Resolution choices: 512px, 1024px, 2048px, up to ultra-high-definition 4096px
+| Module | Responsibility |
+| --- | --- |
+| `:app` | Single-activity entry (`MainActivity`), animated launch splash, floating pill navigation (`QuickQrNavHost`), app theme |
+| `:core` | Domain models (`QrProject`, `QrSettings`, `QrBrush`, `EyeConfig`, `QrTemplatePresets`, `QrType`, `ExportFormat`) |
+| `:core-database` | Room v2 DB (`QuickQrDatabase`), DAOs, `ProjectMapper`, `QrProjectRepository`, exported Room schemas (`1.json`, `2.json`) |
+| `:core-qr` | `QrEncoder`, `QrMatrix`, `LiquidComponentTracer`, `CustomModuleShape`, `QrSceneBuilder`, `QrPathCache`, `QrRenderer`, `QrCodeCanvas`, `ScannabilityChecker`, `QrSvgCatalog` |
+| `:core-export` | `ExportEngine` (raster PNG/JPG/WEBP, vector SVG, PdfDocument PDF) and animated `GifEncoder` / `AnimatedWebpEncoder` / `AnimatedQrExporter` |
+| `:core-ui` | Reusable UI components (`LayeredFolderCard`, `LayeredSvgPocketBadge`, `QrSvgIcon`, `QrTypeBadge`, `StudioPills`, `ColorPickerView`) |
+| `:core-permissions` | Runtime camera, location, and media/storage permission helpers |
+| `:feature-home` | Dashboard, favorites, recent projects, search, quick style & type shortcuts |
+| `:feature-create` | Guided 2-step creator, Quick Style presets, 3D type grid, OpenStreetMap `LocationPickerSection` |
+| `:feature-studio` | Real-time QR editor with plain-language scan status, visual swatches, categorized SVG logo picker, and export sheet |
+| `:feature-myqr` | 3D layered folder management, grid/list toggle, sorting, search, move/duplicate/trash actions |
+| `:feature-scanner` | CameraX + ML Kit live & gallery scanner with laser overlay, torch, and contextual actions |
+| `:feature-trash` | Soft-deleted project restore and permanent purge |
+| `:feature-settings` | Offline preferences and app configuration |
 
 ---
 
-## Built-In Camera Scanner
-
-- Instant live scanning powered by Google ML Kit and CameraX
-- Visual laser alignment overlay with flashlight support
-- Smart result actions: Open website, copy payload, share with friends, or tap "Design QR from this Data" to immediately open the scanned content in the Creative Studio
-- Full local scan history with search and cleanup
-
----
-
-## Tech Highlights (For Developers)
-
-- 100% Kotlin with pure Jetpack Compose UI (Material 3)
-- Multi-Module Architecture: 14 decoupled modules separating core models, database, QR engine, export pipelines, and UI features
-- Custom QR Canvas Engine: Pure Compose Canvas renderer built on top of ZXing BitMatrix without third-party UI wrappers
-- Persistence: AndroidX Room with custom polymorphic JSON canvas serialization
-- Camera Pipeline: CameraX with ML Kit Barcode Vision Analyzer
-- No heavy DI frameworks: Lightweight, clean manual dependency injection via singleton repositories
-- Zero comments in source code for pure, clean readability
-
----
-
-## Getting Started
+## Getting Started (Build & Run)
 
 ### Requirements
-- Android Studio Ladybug or newer
-- JDK 17
-- Android device or emulator running Android 8.0 (API 26) or higher
+- **Android Studio** Ladybug or newer
+- **JDK 17**
+- **Android SDK 36** (`minSdk = 26`, `targetSdk = 36`)
+- Connected Android device (API 26+) or emulator
 
-### Build and Install
-
-Clone the repository and install the debug build on your connected device:
+### Local Setup
 
 ```bash
 git clone https://github.com/tech-anupam/QuickQR.git
 cd QuickQR
+```
+
+Open in Android Studio (which creates your machine-local `local.properties` automatically) or run from terminal after setting `sdk.dir` in `local.properties`:
+
+```bash
+# macOS / Linux
+./gradlew assembleDebug
 ./gradlew installDebug
+
+# Windows PowerShell
+.\gradlew.bat assembleDebug
+.\gradlew.bat installDebug
+```
+
+Launch on a connected device:
+
+```bash
 adb shell am start -n dev.quickqr.anupam/.MainActivity
 ```
 
 ---
 
-## Author & Connect
+## Author & License
 
-Created and designed by Anupam Jha.
+Created by **Anupam Jha** ([github.com/tech-anupam](https://github.com/tech-anupam)).
 
-- GitHub: https://github.com/tech-anupam
-- Portfolio: https://anupambuilds.store/about
-- Instagram: https://instagram.com/tech.anupam (@tech.anupam)
-- Email: triggeredgamerxdiscord@gmail.com
+- **Portfolio**: https://anupambuilds.store/about
+- **Instagram**: https://instagram.com/tech.anupam (`@tech.anupam`)
+- **Email**: triggeredgamerxdiscord@gmail.com
 
----
-
-## License
-
-This project is open-source and available under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE).
